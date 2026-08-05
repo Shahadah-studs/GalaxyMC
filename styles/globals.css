@@ -1,0 +1,13 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Simple brick-pattern background to match the screenshot mood */
+body {
+  @apply bg-[url('/brick-pattern.png')] bg-repeat;
+}
+
+/* Utility for rounded dark card */
+.card-dark {
+  @apply bg-[#1f2937] rounded-2xl p-6 shadow-xl;
+}
