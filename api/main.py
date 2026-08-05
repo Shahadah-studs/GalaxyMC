@@ -1,14 +1,31 @@
-import os
 from fastapi import FastAPI, HTTPException, Depends, Header
+from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Optional
 from sqlmodel import select
 from .models import Profile, Post, SQLModel
 from .database import engine, get_session
+import os
 import httpx
 
 SUPABASE_URL = os.getenv('SUPABASE_URL')
+ALLOWED_ORIGINS = os.getenv('ALLOWED_ORIGINS')
 
 app = FastAPI(title="GalaxyMC API")
+
+# CORS
+origins = []
+if ALLOWED_ORIGINS:
+    origins = [o.strip() for o in ALLOWED_ORIGINS.split(',') if o.strip()]
+else:
+    origins = ['http://localhost:3000']
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # create DB tables on startup if missing
 @app.on_event("startup")
@@ -35,17 +52,14 @@ async def get_current_user(authorization: Optional[str] = Header(None)):
     if resp.status_code != 200:
         raise HTTPException(status_code=401, detail="Invalid token")
     user = resp.json()
-    # user should have 'id'
     if 'id' not in user:
         raise HTTPException(status_code=401, detail="Invalid token payload")
     return user
 
 @app.post("/profiles/", response_model=Profile)
 async def create_profile(profile: Profile, user: dict = Depends(get_current_user)):
-    # ensure profile.id matches authenticated user id
     profile.id = user['id']
     with get_session() as session:
-        # upsert by id
         existing = session.get(Profile, profile.id)
         if existing:
             existing.username = profile.username
@@ -56,7 +70,6 @@ async def create_profile(profile: Profile, user: dict = Depends(get_current_user
             session.commit()
             session.refresh(existing)
             return existing
-        # check username uniqueness
         stmt = select(Profile).where(Profile.username == profile.username)
         found = session.exec(stmt).first()
         if found:
@@ -68,10 +81,8 @@ async def create_profile(profile: Profile, user: dict = Depends(get_current_user
 
 @app.post("/posts/", response_model=Post)
 async def create_post(post: Post, user: dict = Depends(get_current_user)):
-    # set author_id to authenticated user
     post.author_id = user['id']
     with get_session() as session:
-        # Ensure author exists in profiles
         author = session.get(Profile, post.author_id)
         if not author:
             raise HTTPException(status_code=400, detail="author not found; create profile first")
