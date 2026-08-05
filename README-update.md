@@ -1,0 +1,1 @@
+Added a FastAPI-based Python API in api/ (models, DB, endpoints) to provide a simple database-backed service for profiles and posts (schematics/mods). See api/README.md for usage.
