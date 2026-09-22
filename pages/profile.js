@@ -1,0 +1,5 @@
+import Link from 'next/link'
+import { useRouter } from 'next/router'
+import { useEffect, useState } from 'react'
+import { getUsers, initials } from '../lib/community'
+export default function Profile() { const { query } = useRouter(); const [profile, setProfile] = useState(null); useEffect(() => { if (query.username) setProfile(getUsers().find(u => u.username === query.username) || { username: query.username, bio: 'Minecraft player and creator.' }) }, [query.username]); if (!profile) return null; return <div className="app-shell"><header className="topbar"><Link href="/" className="brand"><span className="brand-mark">✦</span> GALAXY<span>MC</span></Link><Link href="/" className="text-link">← Back to feed</Link></header><main className="profile-page"><div className="profile-cover"></div><div className="profile-card card"><div className="profile-avatar">{initials(profile.username)}</div><p className="eyebrow">MEMBER PROFILE</p><h1>@{profile.username}</h1><p>{profile.bio}</p><div className="profile-stats"><span><strong>0</strong> posts</span><span><strong>0</strong> followers</span><span><strong>0</strong> following</span></div></div></main></div> }

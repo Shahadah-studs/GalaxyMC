@@ -1,27 +1,13 @@
 import Head from 'next/head'
-import Navbar from '../components/Navbar'
-import Feed from '../components/Feed'
-import Sidebar from '../components/Sidebar'
+import Link from 'next/link'
+import { useEffect, useState } from 'react'
+import { getCurrentUser, getPosts, initials, savePosts, setCurrentUser } from '../lib/community'
 
 export default function Home() {
-  return (
-    <>
-      <Head>
-        <title>GalaxyMC</title>
-        <meta name="description" content="GalaxyMC hub" />
-      </Head>
-      <div className="min-h-screen bg-slate-100">
-        <Navbar />
-        <main className="max-w-7xl mx-auto px-4 py-8 grid grid-cols-12 gap-6">
-          <section className="col-span-8">
-            <h1 className="text-4xl font-bold mb-4">Posts Feed</h1>
-            <Feed />
-          </section>
-          <aside className="col-span-4">
-            <Sidebar />
-          </aside>
-        </main>
-      </div>
-    </>
-  )
+  const [user, setUser] = useState(null); const [posts, setPosts] = useState([]); const [form, setForm] = useState({ title: '', body: '' }); const [message, setMessage] = useState('')
+  useEffect(() => { setUser(getCurrentUser()); setPosts(getPosts()) }, [])
+  function publish(e) { e.preventDefault(); if (!form.title.trim() || !form.body.trim()) return setMessage('Add a title and message first.'); const next = [{ id: `post-${Date.now()}`, ...form, author: user.username, username: user.username, createdAt: new Date().toISOString(), reactions: [], comments: [] }, ...posts]; setPosts(next); savePosts(next); setForm({ title: '', body: '' }); setMessage('Published!') }
+  function react(id) { const next = posts.map(p => p.id === id ? { ...p, reactions: p.reactions.includes(user.username) ? p.reactions.filter(x => x !== user.username) : [...p.reactions, user.username] } : p); setPosts(next); savePosts(next) }
+  function logout() { setCurrentUser(null); setUser(null) }
+  return <><Head><title>GalaxyMC — Minecraft community</title><meta name="description" content="A friendly Minecraft posting community" /></Head><div className="app-shell"><header className="topbar"><Link href="/" className="brand"><span className="brand-mark">✦</span> GALAXY<span>MC</span></Link><nav><Link href="/">Discover</Link>{user ? <><Link href={`/profile?username=${encodeURIComponent(user.username)}`}>My profile</Link><button className="ghost" onClick={logout}>Log out</button></> : <><Link href="/auth/signin">Log in</Link><Link href="/auth/signup" className="button small">Join GalaxyMC</Link></>}</nav></header><main className="layout"><section className="feed"><div className="hero"><p className="eyebrow">THE MINECRAFT COMMUNITY</p><h1>Build. Share. <em>Belong.</em></h1><p>A cozy posting place for builders, explorers, and redstone engineers.</p></div>{user ? <form className="composer card" onSubmit={publish}><h2>Share with the community</h2><input value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="Post title" /><textarea value={form.body} onChange={e => setForm({ ...form, body: e.target.value })} placeholder="What are you working on?" rows="4" /><div className="compose-row"><span>{message}</span><button className="button">Publish post</button></div></form> : <div className="signin-prompt card"><div><strong>Have something to share?</strong><p>Join free to publish posts, react, and comment.</p></div><Link href="/auth/signup" className="button">Create account</Link></div>}{posts.map(post => <article className="post card" key={post.id}><div className="post-meta"><div className="avatar">{initials(post.author)}</div><div><Link href={`/profile?username=${encodeURIComponent(post.username)}`} className="author">{post.author}</Link><small>{new Date(post.createdAt).toLocaleDateString()}</small></div></div><h2>{post.title}</h2><p>{post.body}</p><div className="post-actions"><button disabled={!user} onClick={() => react(post.id)}>♡ {post.reactions?.length || 0}</button><Link href={`/post?id=${post.id}`}>▱ {post.comments?.length || 0} comments</Link></div></article>)}</section><aside><div className="card sidebar"><p className="eyebrow">EXPLORE</p><h2>Find your people</h2><p>Connect with Minecraft creators, discover new worlds, and swap ideas.</p><Link href="/auth/signup" className="text-link">Make your profile →</Link></div><div className="card sidebar"><p className="eyebrow">NO SETUP REQUIRED</p><p>GalaxyMC works on GitHub Pages with browser storage. Create an account and start posting instantly.</p></div></aside></main></div></>
 }

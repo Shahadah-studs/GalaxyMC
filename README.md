@@ -1,30 +1,15 @@
 # GalaxyMC
 
-A starter scaffold for the GalaxyMC hub (inspired by Bloxdify). This repository contains a Next.js + Tailwind CSS scaffold and Supabase client setup for authentication and data.
+A no-configuration Minecraft community posting site for GitHub Pages.
 
-Setup
+## Features
+- Browser-based signup and login
+- Create posts
+- React to posts
+- Comment on posts
+- View member profiles
+- Static export for GitHub Pages
 
-1. Install dependencies:
+Accounts and content are stored in each visitor's browser with `localStorage`, so there is no Supabase, Python API, database, environment variable, or server setup. This is ideal for a simple personal/demo community; data is device-specific and is not shared between visitors.
 
-   npm install
-
-2. Create a Supabase project and set the following environment variables in a local `.env.local` file:
-
-   NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-
-3. Run the dev server:
-
-   npm run dev
-
-What's included
-
-- Next.js scaffold
-- Tailwind CSS configuration
-- Basic components: Navbar, Feed, Composer, Sidebar
-- Supabase client helper (lib/supabaseClient.js)
-
-Next steps
-
-- Provide your logo and color preferences
-- I will implement post saving, auth flows, and the feed UI on the feature/galaxymc-mvp branch.
+Enable GitHub Pages at **Settings → Pages → GitHub Actions**. The included workflow builds and deploys the site automatically.
